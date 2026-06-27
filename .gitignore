@@ -1,0 +1,89 @@
+# =========================
+# 🐍 Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# =========================
+# 🧪 Virtual environment
+# =========================
+venv/
+env/
+ENV/
+.venv/
+
+# =========================
+# ⚙️ Environment variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# 🧠 IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# 🧹 Logs
+# =========================
+*.log
+logs/
+
+# =========================
+# 📦 Dependencies caches
+# =========================
+pip-wheel-metadata/
+pip-delete-this-directory.txt
+
+# =========================
+# 🧠 ML / AI models (IMPORTANTE en tu caso)
+# =========================
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+models/
+cache/
+.huggingface/
+transformers_cache/
+sentence_transformers/
+
+# =========================
+# 📁 OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# 🚀 FastAPI / Uvicorn
+# =========================
+*.sqlite3
+
+# =========================
+# 📦 Build / dist
+# =========================
+dist/
+build/
+*.egg-info/
+
+# =========================
+# 🧪 Testing
+# =========================
+.pytest_cache/
+.coverage
+htmlcov/
+
+# =========================
+# 🧯 Jupyter (si usas)
+# =========================
+.ipynb_checkpoints/
+.vs/

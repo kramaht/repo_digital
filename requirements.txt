@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+qdrant-client 
+sentence-transformers
+dotenv
+psycopg2
+google-genai
+python-multipart
+pillow
