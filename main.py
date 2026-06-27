@@ -1,7 +1,6 @@
 from fastapi import FastAPI, File, UploadFile, Form, BackgroundTasks
 from qdrant_client import QdrantClient
 from qdrant_client.models import PointStruct, VectorParams, Distance
-from sentence_transformers import SentenceTransformer
 from dotenv import load_dotenv
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -17,8 +16,6 @@ load_dotenv()
 app = FastAPI()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
-
-embedder = SentenceTransformer("all-MiniLM-L6-v2")
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 model_gemini = "models/gemini-2.5-flash"
@@ -83,21 +80,29 @@ async def extraer_contenido_gemini(file_bytes: bytes, content_type: str) -> dict
     clean = response.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
     return json.loads(clean)
 
+
+def get_embedding(texto: str) -> list[float]:
+    response = client.models.embed_content(
+        model="models/gemini-embedding-001",
+        contents=texto
+    )
+    return response.embeddings[0].values
+
+
 def generar_embedding(contenido: str):
     try:
-
         if not qdrant.collection_exists(COLLECTION_NAME):
             qdrant.create_collection(
                 collection_name=COLLECTION_NAME,
-                vectors_config=VectorParams(size=384, distance=Distance.COSINE)
+                vectors_config=VectorParams(size=3072, distance=Distance.COSINE)
             )
 
-        vector = embedder.encode(contenido).tolist()
+        vector = get_embedding(contenido)
         qdrant.upsert(
             collection_name=COLLECTION_NAME,
             points=[
                 PointStruct(
-                    id=uuid.uuid4(),
+                    id=str(uuid.uuid4()),
                     vector=vector,
                     payload={"page_content": contenido}
                 )
@@ -204,7 +209,7 @@ async def chat(
     pregunta: str = Form(...)
 ):
     try:
-        vector_pregunta = embedder.encode(pregunta).tolist()
+        vector_pregunta = get_embedding(pregunta)
 
         resultados = qdrant.query_points(
             collection_name=COLLECTION_NAME,
@@ -254,4 +259,14 @@ async def chat(
 
     except Exception as e:
         return {"success": False, "message": f"Error inesperado: {str(e)}"}
+
+
+@app.get("/modelos-embedding")
+def listar_modelos():
+    models = client.models.list()
+    embedding_models = [
+        m.name for m in models 
+        if "embed" in m.name.lower() or "embedding" in m.name.lower()
+    ]
+    return {"modelos": embedding_models}
 
